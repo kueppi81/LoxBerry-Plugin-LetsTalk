@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "sprachen": [],
+  "pause_zwischen_sprachen_s": 0.8,
+  "geraete": {},
+  "gruppen": {},
+  "raeume": {},
+  "meldungen": {},
+  "zugriff": "miniserver",
+  "zugriff_liste": []
+}

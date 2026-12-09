@@ -1,0 +1,130 @@
+// Fertige Meldungen zum Uebernehmen (Seite Meldungen, Knopf Aus Vorlage). Die Namen stehen als VL_<SCHLUESSEL> in den Sprachdateien.
+// {raum} wird durch den Raumtext ersetzt, der das Verhaeltniswort schon enthaelt (in der Kueche, in the kitchen, en la cocina).
+const VORLAGEN = [
+  ['fenster_10', 'Fenster lange offen', 'normal', {
+    de: {text: 'Das Fenster {raum} ist länger als 10 Minuten geöffnet. Bitte wieder schließen.', mehrere: 'Die Fenster {raum} sind länger als 10 Minuten geöffnet. Bitte wieder schließen.'},
+    en: {text: 'The window {raum} has been open for more than 10 minutes. Please close it.', mehrere: 'The windows {raum} have been open for more than 10 minutes. Please close them.'},
+    es: {text: 'La ventana {raum} lleva más de 10 minutos abierta. Por favor, ciérrenla.', mehrere: 'Hay ventanas abiertas {raum} desde hace más de 10 minutos. Por favor, ciérrenlas.'},
+    nl: {text: 'Het raam {raum} staat al meer dan 10 minuten open. Sluit het alsjeblieft.', mehrere: 'De ramen {raum} staan al meer dan 10 minuten open. Sluit ze alsjeblieft.'},
+    cs: {text: 'Okno {raum} je otevřené už déle než 10 minut. Zavřete ho, prosím.', mehrere: 'Okna {raum} jsou otevřená už déle než 10 minut. Zavřete je, prosím.'}}],
+  ['fenster_regen', 'Fenster offen bei Regen', 'normal', {
+    de: {text: 'Es regnet und das Fenster {raum} ist offen. Bitte schließen.', mehrere: 'Es regnet und die Fenster {raum} sind offen. Bitte schließen.'},
+    en: {text: 'It is raining and the window {raum} is open. Please close it.', mehrere: 'It is raining and the windows {raum} are open. Please close them.'},
+    es: {text: 'Está lloviendo y la ventana {raum} está abierta. Por favor, ciérrenla.', mehrere: 'Está lloviendo y hay ventanas abiertas {raum}. Por favor, ciérrenlas.'},
+    nl: {text: 'Het regent en het raam {raum} staat open. Sluit het alsjeblieft.', mehrere: 'Het regent en de ramen {raum} staan open. Sluit ze alsjeblieft.'},
+    cs: {text: 'Prší a okno {raum} je otevřené. Zavřete ho, prosím.', mehrere: 'Prší a okna {raum} jsou otevřená. Zavřete je, prosím.'}}],
+  ['tuer_offen', 'Tür noch offen', 'normal', {
+    de: {text: 'Die Tür {raum} ist noch offen.', mehrere: 'Die Türen {raum} sind noch offen.', ohne_raum: 'Eine Tür ist noch offen.'},
+    en: {text: 'The door {raum} is still open.', mehrere: 'The doors {raum} are still open.', ohne_raum: 'A door is still open.'},
+    es: {text: 'La puerta {raum} sigue abierta.', mehrere: 'Las puertas {raum} siguen abiertas.', ohne_raum: 'Hay una puerta abierta.'},
+    nl: {text: 'De deur {raum} staat nog open.', mehrere: 'De deuren {raum} staan nog open.', ohne_raum: 'Er staat nog een deur open.'},
+    cs: {text: 'Dveře {raum} jsou stále otevřené.', mehrere: 'Dveře {raum} jsou stále otevřené.', ohne_raum: 'Jedny dveře jsou stále otevřené.'}}],
+  ['garage_offen', 'Garagentor offen', 'normal', {
+    de: {text: 'Das Garagentor ist noch offen.'},
+    en: {text: 'The garage door is still open.'},
+    es: {text: 'La puerta del garaje sigue abierta.'},
+    nl: {text: 'De garagedeur staat nog open.'},
+    cs: {text: 'Garážová vrata jsou stále otevřená.'}}],
+  ['klingel', 'Türklingel', 'normal', {
+    de: {text: 'Es hat an der Haustür geklingelt.'},
+    en: {text: 'Someone is at the front door.'},
+    es: {text: 'Tocaron el timbre de la puerta.'},
+    nl: {text: 'Er staat iemand aan de voordeur.'},
+    cs: {text: 'Někdo stojí u domovních dveří.'}}],
+  ['post', 'Post ist da', 'leise', {
+    de: {text: 'Die Post ist da.'},
+    en: {text: 'The mail has arrived.'},
+    es: {text: 'Llegó el correo.'},
+    nl: {text: 'De post is er.'},
+    cs: {text: 'Přišla pošta.'}}],
+  ['waschmaschine_fertig', 'Waschmaschine fertig', 'normal', {
+    de: {text: 'Die Waschmaschine ist fertig.'},
+    en: {text: 'The washing machine has finished.'},
+    es: {text: 'La lavadora ya terminó.'},
+    nl: {text: 'De wasmachine is klaar.'},
+    cs: {text: 'Pračka dokončila praní.'}}],
+  ['trockner_fertig', 'Trockner fertig', 'normal', {
+    de: {text: 'Der Trockner ist fertig.'},
+    en: {text: 'The dryer has finished.'},
+    es: {text: 'La secadora ya terminó.'},
+    nl: {text: 'De droger is klaar.'},
+    cs: {text: 'Sušička dokončila sušení.'}}],
+  ['spueler_fertig', 'Geschirrspüler fertig', 'leise', {
+    de: {text: 'Der Geschirrspüler ist fertig.'},
+    en: {text: 'The dishwasher has finished.'},
+    es: {text: 'El lavavajillas ya terminó.'},
+    nl: {text: 'De vaatwasser is klaar.'},
+    cs: {text: 'Myčka dokončila mytí.'}}],
+  ['muell', 'Müllabfuhr morgen', 'normal', {
+    de: {text: 'Morgen kommt die Müllabfuhr. Bitte die Tonne rausstellen.'},
+    en: {text: 'Trash collection is tomorrow. Please put the bin out.'},
+    es: {text: 'Mañana pasa el camión de la basura. Por favor, saquen el bote.'},
+    nl: {text: 'Morgen wordt het afval opgehaald. Zet de container alsjeblieft buiten.'},
+    cs: {text: 'Zítra je svoz odpadu. Vyneste prosím popelnici.'}}],
+  ['wasser', 'Wasseralarm', 'laut', {
+    de: {text: 'Achtung! Wasser {raum} erkannt. Bitte sofort nachsehen!', ohne_raum: 'Achtung! Wasser erkannt. Bitte sofort nachsehen!'},
+    en: {text: 'Warning! Water detected {raum}. Please check immediately!', ohne_raum: 'Warning! Water detected. Please check immediately!'},
+    es: {text: '¡Atención! Se detectó agua {raum}. ¡Revisen de inmediato!', ohne_raum: '¡Atención! Se detectó agua. ¡Revisen de inmediato!'},
+    nl: {text: 'Let op! Water gedetecteerd {raum}. Controleer dit direct!', ohne_raum: 'Let op! Water gedetecteerd. Controleer dit direct!'},
+    cs: {text: 'Pozor! Byla zjištěna voda {raum}. Ihned to prosím zkontrolujte!', ohne_raum: 'Pozor! Byla zjištěna voda. Ihned to prosím zkontrolujte!'}}],
+  ['brand', 'Brandalarm', 'laut', {
+    de: {text: 'Achtung, Feueralarm! Rauch {raum} erkannt. Bitte sofort das Haus verlassen!', ohne_raum: 'Achtung, Feueralarm! Bitte sofort das Haus verlassen!'},
+    en: {text: 'Fire alarm! Smoke detected {raum}. Please leave the house immediately!', ohne_raum: 'Fire alarm! Please leave the house immediately!'},
+    es: {text: '¡Alarma de incendio! Se detectó humo {raum}. ¡Salgan de la casa de inmediato!', ohne_raum: '¡Alarma de incendio! ¡Salgan de la casa de inmediato!'},
+    nl: {text: 'Brandalarm! Rook gedetecteerd {raum}. Verlaat direct het huis!', ohne_raum: 'Brandalarm! Verlaat direct het huis!'},
+    cs: {text: 'Požární poplach! Byl zjištěn kouř {raum}. Okamžitě opusťte dům!', ohne_raum: 'Požární poplach! Okamžitě opusťte dům!'}}],
+  ['einbruch', 'Einbruchalarm', 'laut', {
+    de: {text: 'Achtung! Einbruchalarm ausgelöst.'},
+    en: {text: 'Warning! Burglar alarm triggered.'},
+    es: {text: '¡Atención! Se activó la alarma de intrusión.'},
+    nl: {text: 'Let op! Inbraakalarm geactiveerd.'},
+    cs: {text: 'Pozor! Spustil se poplach proti vloupání.'}}],
+  ['sturm', 'Sturmwarnung', 'normal', {
+    de: {text: 'Achtung, Sturm! Bitte die Markise einfahren und Fenster schließen.'},
+    en: {text: 'Storm warning! Please retract the awning and close the windows.'},
+    es: {text: '¡Alerta de tormenta! Por favor, recojan el toldo y cierren las ventanas.'},
+    nl: {text: 'Stormwaarschuwing! Haal alsjeblieft het zonnescherm in en sluit de ramen.'},
+    cs: {text: 'Varování před bouří! Zatáhněte prosím markýzu a zavřete okna.'}}],
+  ['frost', 'Frostwarnung', 'leise', {
+    de: {text: 'Heute Nacht gibt es Frost.'},
+    en: {text: 'There will be frost tonight.'},
+    es: {text: 'Esta noche habrá heladas.'},
+    nl: {text: 'Vannacht vriest het.'},
+    cs: {text: 'Dnes v noci bude mrznout.'}}],
+  ['pv_ueberschuss', 'Solarstrom übrig', 'leise', {
+    de: {text: 'Es ist gerade viel Solarstrom übrig. Ein guter Moment für die Waschmaschine.'},
+    en: {text: 'There is plenty of solar power right now. A good time to run the washing machine.'},
+    es: {text: 'Hay mucha energía solar disponible. Es buen momento para usar la lavadora.'},
+    nl: {text: 'Er is nu veel zonne-energie beschikbaar. Een goed moment om de wasmachine aan te zetten.'},
+    cs: {text: 'Právě je k dispozici dost solární energie. Je vhodná chvíle pustit pračku.'}}],
+  ['auto_geladen', 'Auto geladen', 'leise', {
+    de: {text: 'Das Auto ist fertig geladen.'},
+    en: {text: 'The car is fully charged.'},
+    es: {text: 'El auto ya está cargado.'},
+    nl: {text: 'De auto is volledig opgeladen.'},
+    cs: {text: 'Auto je plně nabité.'}}],
+  ['heizung_stoerung', 'Heizungsstörung', 'normal', {
+    de: {text: 'Die Heizung meldet eine Störung. Bitte nachsehen.'},
+    en: {text: 'The heating reports a fault. Please check.'},
+    es: {text: 'La calefacción reporta una falla. Por favor, revísenla.'},
+    nl: {text: 'De verwarming meldt een storing. Controleer dit alsjeblieft.'},
+    cs: {text: 'Topení hlásí poruchu. Zkontrolujte ho, prosím.'}}],
+  ['batterie_leer', 'Batterie fast leer', 'leise', {
+    de: {text: 'Die Batterie eines Sensors {raum} ist fast leer.', ohne_raum: 'Die Batterie eines Sensors ist fast leer.'},
+    en: {text: 'The battery of a sensor {raum} is almost empty.', ohne_raum: 'The battery of a sensor is almost empty.'},
+    es: {text: 'La batería de un sensor {raum} está casi agotada.', ohne_raum: 'La batería de un sensor está casi agotada.'},
+    nl: {text: 'De batterij van een sensor {raum} is bijna leeg.', ohne_raum: 'De batterij van een sensor is bijna leeg.'},
+    cs: {text: 'Baterie senzoru {raum} je téměř vybitá.', ohne_raum: 'Baterie jednoho senzoru je téměř vybitá.'}}],
+  ['essen_fertig', 'Essen ist fertig', 'normal', {
+    de: {text: 'Das Essen ist fertig. Bitte kommt zu Tisch!'},
+    en: {text: 'Dinner is ready. Please come to the table!'},
+    es: {text: 'La comida está lista. ¡Vengan a la mesa!'},
+    nl: {text: 'Het eten is klaar. Kom alsjeblieft aan tafel!'},
+    cs: {text: 'Večeře je hotová. Pojďte prosím ke stolu!'}}],
+  ['gute_nacht', 'Gute Nacht', 'leise', {
+    de: {text: 'Gute Nacht und schlaft gut.'},
+    en: {text: 'Good night and sleep well.'},
+    es: {text: 'Buenas noches, que descansen.'},
+    nl: {text: 'Welterusten en slaap lekker.'},
+    cs: {text: 'Dobrou noc a sladké sny.'}}],
+];

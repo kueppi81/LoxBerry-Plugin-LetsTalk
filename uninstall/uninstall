@@ -1,0 +1,6 @@
+#!/bin/bash
+# Deinstallation (root). Laufende Ansagen beenden, Lock-Datei entfernen. Plugin-Ordner entfernt LoxBerry selbst.
+pkill -f "plugins/${3:-letstalk}/ansage.py" 2>/dev/null
+rm -f "/tmp/${3:-letstalk}.lock"
+rm -rf "${5:-REPLACELBHOMEDIR}/data/plugins/${3:-letstalk}.upgrade"
+exit 0
