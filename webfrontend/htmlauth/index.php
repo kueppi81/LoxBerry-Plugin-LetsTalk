@@ -1197,7 +1197,15 @@ async function sicherungEinspielen(el) {
   if (!confirm(T('SICHERUNG_FRAGE', n(c.geraete), n(c.raeume), n(c.meldungen)))) return;
   const r = await api('sicherung_einspielen', {sicherung: d});
   if (!r.ok) { info(T('FEHLER', fx(r.fehler)), true); return; }
-  alert(T('SICHERUNG_FERTIG')); location.href = '?tab=geraete';
+  // Stimmen stecken nicht in der Sicherung: fehlende gleich laden
+  const da = ((await api('stimmen_installiert').catch(() => ({}))).stimmen || []), hat = Array.isArray(da) ? da.map(x => x.name) : [];
+  const fehlen = [...new Set((c.sprachen || []).map(x => String(x.stimme || '').split('#')[0]).filter(n => n && !hat.includes(n)))], nicht = [];
+  for (let i = 0; i < fehlen.length; i++) {
+    q('#inhalt').innerHTML = `<div class="karte"><i class="pi pi-spin pi-spinner"></i> ${T('STIMME_WIRD_GELADEN', esc(fehlen[i]), i + 1, fehlen.length)}</div>`;
+    const l = await api('stimme_laden', {name: fehlen[i]}).catch(() => ({ok: false}));
+    if (!l.ok) nicht.push(fehlen[i]);
+  }
+  alert(T('SICHERUNG_FERTIG') + (nicht.length ? String.fromCharCode(10, 10) + T('STIMME_NICHT_GELADEN', nicht.join(', ')) : '')); location.href = '?tab=geraete';
 }
 // KI-Zugang. Der gespeicherte Schluessel kommt nie zurueck in den Browser.
 function kiZeigen(a = KI.anbieter) {
