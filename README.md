@@ -1,6 +1,6 @@
 # Let's talk - MusicCast, Sonos, DLNA TTS – LoxBerry plugin
 
-Version 0.4.0
+Version 0.4.1
 
 Spoken announcements from Loxone on your network speakers. The speech is generated locally on the LoxBerry (Piper), no cloud and no account needed. After the announcement the speaker returns to what it was doing before (volume, input, playback).
 
@@ -32,7 +32,11 @@ The developer owns no Sonos or generic DLNA devices. If you try them, please rep
 
 ## Installation
 
-Download the ZIP of the latest release and install it in LoxBerry under *Plugin management*. The wizard starts on first opening.
+In LoxBerry open *Plugin management* and install from this address (always the latest version):
+
+`https://github.com/kueppi81/LoxBerry-Plugin-LetsTalk/releases/latest/download/letstalk.zip`
+
+Or download the ZIP from the [releases page](https://github.com/kueppi81/LoxBerry-Plugin-LetsTalk/releases/latest) and upload it. The wizard starts on first opening. Updates arrive through LoxBerry's plugin update function (release and pre-release channel).
 
 ## Security
 

@@ -1,5 +1,5 @@
 <?php
-// Let's talk - MusicCast, Sonos, DLNA TTS - Aktionen der Einstellungsseite (JSON). Version 0.4.0
+// Let's talk - MusicCast, Sonos, DLNA TTS - Aktionen der Einstellungsseite (JSON). Version 0.4.1
 require_once 'loxberry_system.php';
 session_start();
 header('Content-Type: application/json; charset=utf-8');
