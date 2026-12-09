@@ -206,6 +206,7 @@ function wizard(s = WS) {
   q('#inhalt').innerHTML = `<h3>${T('EINRICHTUNGSASSISTENT')}</h3>
   <div class="wst">${WSCHRITTE.map((x, i) => `<span class="${i === WS ? 'an' : i < WS ? 'ok' : ''}"><b>${i < WS ? '✓' : i + 1}</b> ${esc(x[0])}</span>`).join('')}</div>
   <div id="w" style="min-height:220px"></div>
+  ${WS ? '' : `<p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hinweis">${T('WIZ_SICHERUNG')}</span> <label class="lb-btn lb-btn-sm lb-btn-icon" style="cursor:pointer"><i class="pi pi-upload"></i> ${T('SICHERUNG_EINSPIELEN')}<input type="file" accept=".json" style="display:none" onchange="sicherungEinspielen(this)"></label></p>`}
   <p style="display:flex;gap:8px;align-items:center;border-top:1px solid var(--lb-border-color);padding-top:14px">
   ${WS ? `<button class="lb-btn lb-btn-icon" onclick="wizard(WS-1)"><i class="pi pi-arrow-left"></i> ${T('ZURUECK')}</button>` : ''}
   <button class="lb-btn lb-btn-primary lb-btn-icon" id="wweiter" onclick="wWeiter()"><i class="pi ${ende ? 'pi-check' : 'pi-arrow-right'}"></i> ${ende ? T('FERTIG') : T('WEITER')}</button>
