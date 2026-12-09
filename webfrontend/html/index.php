@@ -1,5 +1,5 @@
 <?php
-// Let's talk - MusicCast, Sonos, DLNA TTS - oeffentliche Schnittstelle fuer Loxone (virtueller Ausgang, HTTP GET). Version 0.4.1
+// Let's talk - MusicCast, Sonos, DLNA TTS - oeffentliche Schnittstelle fuer Loxone (virtueller Ausgang, HTTP GET). Version 0.4.2
 // Feste Meldung: http://<loxberry>/plugins/letstalk/?meldung=fenster_30&raum=kueche,bad
 // Freier Text:   http://<loxberry>/plugins/letstalk/?ziel=alle&text=Hallo&text2=Hola&pegel=leise
 setlocale(LC_CTYPE, 'C.UTF-8');

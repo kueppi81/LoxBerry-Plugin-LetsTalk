@@ -1,12 +1,12 @@
 <?php
-// Let's talk - MusicCast, Sonos, DLNA TTS - Einstellungsseite. Version 0.4.1
+// Let's talk - MusicCast, Sonos, DLNA TTS - Einstellungsseite. Version 0.4.2
 // Die Seite laedt die Konfiguration per ajax.php und baut die Tabellen mit JavaScript auf.
 require_once 'loxberry_system.php';
 require_once 'loxberry_web.php';
 session_start();
 if (empty($_SESSION['mca_token'])) $_SESSION['mca_token'] = bin2hex(random_bytes(16));
 $token = $_SESSION['mca_token'];
-$version = '0.4.1';
+$version = '0.4.2';
 // Sprache der Oberflaeche: wie die LoxBerry, auf der Seite Einstellungen uebersteuerbar, auch durch ein eigenes Sprachpaket
 $wahl = (string)(json_decode((string)@file_get_contents(LBPCONFIGDIR . '/config.json'), true)['ui_sprache'] ?? '');
 $fest = ['de', 'en', 'es', 'nl', 'cs'];

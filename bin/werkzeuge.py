@@ -7,7 +7,7 @@
   werkzeuge.py stimme_laden <name>   Stimme herunterladen, z. B. de_DE-thorsten-medium
   werkzeuge.py stimme_loeschen <name>
   werkzeuge.py loxone_raeume         Raumliste aus dem Miniserver (nur lesen)
-Version 0.4.1
+Version 0.4.2
 """
 import html, ipaddress, json, os, re, socket, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor

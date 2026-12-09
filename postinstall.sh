@@ -10,7 +10,8 @@ chmod 755 "$BIN"/*.py
 case "$(uname -m)" in x86_64|aarch64) ;; *) echo "<FAIL> Die Sprachausgabe Piper braucht ein 64-Bit-System (gefunden: $(uname -m))"; exit 2;; esac
 
 # Python-Umgebung mit Piper (nur wenn noch nicht vorhanden, z. B. nach Upgrade erhalten)
-if [ ! -x "$DATA/venv/bin/piper" ]; then
+# Bei einem Upgrade liegt die vorhandene Umgebung in $DATA.upgrade und kommt danach zurueck
+if [ ! -x "$DATA/venv/bin/piper" ] && [ ! -x "$DATA.upgrade/data/venv/bin/piper" ]; then
   echo "<INFO> Richte Python-Umgebung mit Piper ein (dauert einige Minuten) ..."
   python3 -m venv "$DATA/venv" || { echo "<FAIL> python3-venv fehlt"; exit 2; }
   "$DATA/venv/bin/pip" install -q --upgrade pip

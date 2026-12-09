@@ -11,7 +11,7 @@ Aufruf:
   ansage.py --meldung <id> [--raum r1,r2] [--ziel ...] [--pegel leise|normal|laut]
   ansage.py --ziel <gruppe|geraet>[,...] --text "..." [--text2 "..."] [--pegel ...] [--lautstaerke N]
   ansage.py --nur-erzeugen ...   (nur MP3 bauen, nichts abspielen)
-Version 0.4.1
+Version 0.4.2
 """
 import argparse, re, fcntl, hashlib, json, os, socket, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
 from xml.sax.saxutils import escape, unescape
@@ -25,7 +25,7 @@ class _KeineUmleitung(urllib.request.HTTPRedirectHandler):
 
 urllib.request.install_opener(urllib.request.build_opener(_KeineUmleitung))
 
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 LBHOME = os.environ.get("LBHOMEDIR", "REPLACELBHOMEDIR")
 ORDNER = os.path.basename(os.path.dirname(os.path.abspath(__file__)))
 CFG_DATEI = f"{LBHOME}/config/plugins/{ORDNER}/config.json"
