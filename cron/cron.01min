@@ -1,0 +1,7 @@
+#!/bin/bash
+# Jede Minute: zurueckgestellte Ansagen sprechen, sobald der Betriebsmodus beendet ist. Ohne wartende Ansagen passiert nichts.
+[ -f /etc/environment ] && . /etc/environment
+D="${LBHOMEDIR:-/opt/loxberry}"
+[ -f "$D/data/plugins/letstalk/warteschlange.json" ] || exit 0
+python3 "$D/bin/plugins/letstalk/ansage.py" --nachholen > /dev/null 2>&1
+exit 0

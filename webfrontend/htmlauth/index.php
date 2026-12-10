@@ -1,12 +1,12 @@
 <?php
-// Let's talk - MusicCast, Sonos, DLNA TTS - Einstellungsseite. Version 0.4.2
+// Let's talk - MusicCast, Sonos, DLNA TTS - Einstellungsseite. Version 0.5.0
 // Die Seite laedt die Konfiguration per ajax.php und baut die Tabellen mit JavaScript auf.
 require_once 'loxberry_system.php';
 require_once 'loxberry_web.php';
 session_start();
 if (empty($_SESSION['mca_token'])) $_SESSION['mca_token'] = bin2hex(random_bytes(16));
 $token = $_SESSION['mca_token'];
-$version = '0.4.2';
+$version = '0.5.0';
 // Sprache der Oberflaeche: wie die LoxBerry, auf der Seite Einstellungen uebersteuerbar, auch durch ein eigenes Sprachpaket
 $wahl = (string)(json_decode((string)@file_get_contents(LBPCONFIGDIR . '/config.json'), true)['ui_sprache'] ?? '');
 $fest = ['de', 'en', 'es', 'nl', 'cs'];
@@ -649,8 +649,29 @@ const STUFEN = ['leise', 'normal', 'laut'], stn = x => ({leise: T('LEISE'), norm
 function pegelLesen(p) { const r = {basis: 'normal', aus: {}}; String(p || 'normal').split(',').forEach(t => { const [a, b] = t.split('=').map(x => (x || '').trim()); if (b) r.aus[a] = b; else if (a) r.basis = a; }); return r; }
 function pegelSchreiben(r) { return [r.basis, ...Object.entries(r.aus).map(([k, v]) => k + '=' + v)].join(','); }
 const FELDER = [['text', T('TEXT'), T('MIT_FUER_DEN_RAUM_Z_B_DAS_FENSTER')], ['mehrere', T('MEHRERE_RAEUME'), T('OPTIONAL_TEXT_WENN_MEHRERE_RAEUME')], ['ohne_raum', T('OHNE_RAUM'), T('OPTIONAL_TEXT_WENN_LOXONE_KEINEN_R')]];
+// Betriebsmodi aus Loxone, je Meldung: nicht ausgeben oder erst nach dem Ende ausgeben
+let BM = null, BMFEHLER = '';
+async function bmLaden() {
+  if (BM) return; BM = [];
+  const r = await api('betriebsmodi').catch(e => ({ok: false, fehler: String(e)}));
+  if (r.ok) BM = r.modi || []; else BMFEHLER = r.fehler || '?';
+  if (TAB === 'meldungen') meldungen();
+}
+function bmSetze(id, f, name, an) {
+  const m = C.meldungen[id], l = new Set(m[f] || []);
+  an ? l.add(name) : l.delete(name);
+  if (l.size) m[f] = [...l]; else delete m[f];
+  meldungen();
+}
+function bmFeld(id, m, f, titel, tip) {
+  const l = m[f] || [];
+  return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span style="min-width:23em">${titel} <i class="pi pi-info-circle tip" data-tip="${esc(tip)}"></i></span>
+  ${l.map((n, j) => `<span class="chip">${esc(n)}<a href="#" title="${T('BM_ENTFERNEN')}" onclick="bmSetze('${id}','${f}',C.meldungen['${id}']['${f}'][${j}],false);return false">×</a></span>`).join('')}
+  <select style="width:auto" onchange="if(this.value!=='')bmSetze('${id}','${f}',BM[+this.value],true)"><option value="">${T('BM_WAEHLEN')}</option>${(BM || []).map((n, j) => l.includes(n) ? '' : `<option value="${j}">${esc(n)}</option>`).join('')}</select></div>`;
+}
 function meldungen() {
   const sp = sprachen(), M = C.meldungen || {};
+  if (!BM && Object.keys(M).some(k => OFFEN[k])) bmLaden();
   if (!sp.some(x => x.code === MSPRACHE)) MSPRACHE = (sp[0] || {}).code;
   const erste = sp[0] || {code: LANG, name: dn('language', LANG)}, akt = sp.find(x => x.code === MSPRACHE) || erste;
   const spalten = akt.code === erste.code ? [erste] : [erste, akt];
@@ -674,6 +695,9 @@ function meldungen() {
       </table>
       <div class="meldfuss"><div style="flex:1 1 400px;min-width:0">${pegelJeGeraet(id, m, pg)}</div>
       <div style="display:flex;gap:8px;align-items:center"><span class="hinweis" style="white-space:nowrap">${T('TEST_MIT_RAUM')}</span> <select style="width:auto" id="raum_${id}"><option value="">${T('OHNE_RAUM_2')}</option>${Object.keys(C.raeume || {}).map(k => `<option value="${esc(k)}">${esc(((C.raeume[k] || {})[erste.code]) || k)}</option>`).join('')}</select></div></div>
+      <div style="margin-top:12px"><div style="margin:0 0 4px">${T('BM_TITEL')}</div>
+      ${bmFeld(id, m, 'nicht_bei', T('BM_NICHT'), T('BM_TIP_NICHT'))}${bmFeld(id, m, 'spaeter_bei', T('BM_SPAETER'), T('BM_TIP_SPAETER'))}
+      <p class="hinweis" style="margin:4px 0 0">${BMFEHLER ? esc(T('BM_FEHLER', BMFEHLER)) + ' ' : ''}${T('BM_HINWEIS')}</p></div>
       </div></td></tr>`;
     }
   }
@@ -1050,7 +1074,7 @@ function vlUebernehmen() {
 
 // ---------------------------------------------------------------- Log
 let VERLAUF = [], LOGTEXT = '', LOGUHR = null;
-const LSTATUS = {ok: ['pi-check-circle', 'var(--lb-primary)', T('GESPROCHEN')], teil: ['pi-exclamation-triangle', '#d97706', T('MIT_PROBLEMEN')], fehler: ['pi-times-circle', '#dc2626', T('NICHT_GESPROCHEN')], laeuft: ['pi-spin pi-spinner', 'var(--lb-text-muted)', T('LAEUFT')], zusammen: ['pi-link', 'var(--lb-text-muted)', T('IN_ANDERER_ANSAGE_ENTHALTEN')], abbruch: ['pi-times-circle', '#dc2626', T('ABGEBROCHEN')]};
+const LSTATUS = {ok: ['pi-check-circle', 'var(--lb-primary)', T('GESPROCHEN')], teil: ['pi-exclamation-triangle', '#d97706', T('MIT_PROBLEMEN')], fehler: ['pi-times-circle', '#dc2626', T('NICHT_GESPROCHEN')], laeuft: ['pi-spin pi-spinner', 'var(--lb-text-muted)', T('LAEUFT')], zusammen: ['pi-link', 'var(--lb-text-muted)', T('IN_ANDERER_ANSAGE_ENTHALTEN')], abbruch: ['pi-times-circle', '#dc2626', T('ABGEBROCHEN')], unterdrueckt: ['pi-ban', 'var(--lb-text-muted)', T('LS_UNTERDRUECKT')], spaeter: ['pi-clock', 'var(--lb-text-muted)', T('LS_SPAETER')]};
 async function log() {
   clearTimeout(LOGUHR);
   const r = await api('log');

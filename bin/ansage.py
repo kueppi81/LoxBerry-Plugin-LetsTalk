@@ -11,10 +11,12 @@ Aufruf:
   ansage.py --meldung <id> [--raum r1,r2] [--ziel ...] [--pegel leise|normal|laut]
   ansage.py --ziel <gruppe|geraet>[,...] --text "..." [--text2 "..."] [--pegel ...] [--lautstaerke N]
   ansage.py --nur-erzeugen ...   (nur MP3 bauen, nichts abspielen)
-Version 0.4.2
+  ansage.py --nachholen          (zurueckgestellte Meldungen sprechen, wenn der Betriebsmodus beendet ist; laeuft jede Minute)
+Version 0.5.0
 """
 import argparse, re, fcntl, hashlib, json, os, socket, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
 from xml.sax.saxutils import escape, unescape
+import loxone
 
 
 class _KeineUmleitung(urllib.request.HTTPRedirectHandler):
@@ -25,7 +27,7 @@ class _KeineUmleitung(urllib.request.HTTPRedirectHandler):
 
 urllib.request.install_opener(urllib.request.build_opener(_KeineUmleitung))
 
-VERSION = "0.4.2"
+VERSION = "0.5.0"
 LBHOME = os.environ.get("LBHOMEDIR", "REPLACELBHOMEDIR")
 ORDNER = os.path.basename(os.path.dirname(os.path.abspath(__file__)))
 CFG_DATEI = f"{LBHOME}/config/plugins/{ORDNER}/config.json"
@@ -625,6 +627,90 @@ class Sammler:
         return self._gesperrt(f)
 
 
+WARTE = f"{DATEN}/warteschlange.json"
+WARTE_MAX_S = 24 * 3600  # aeltere zurueckgestellte Meldungen verfallen
+
+
+def modi_aktiv(namen):
+    """Welche dieser Loxone-Betriebsmodi sind gerade aktiv. Antwortet der Miniserver nicht, gilt der Modus als nicht aktiv."""
+    aktiv = []
+    for n in namen or []:
+        z = loxone.aktiv(n)
+        if z is None:
+            problem(f"Betriebsmodus „{n}“ konnte nicht gelesen werden")
+        elif z:
+            aktiv.append(n)
+    return aktiv
+
+
+def warteschlange(aendern):
+    """Liste der zurueckgestellten Meldungen unter Sperre lesen, aendern, schreiben"""
+    os.makedirs(DATEN, exist_ok=True)
+    with open(WARTE + ".lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        try:
+            liste = json.load(open(WARTE, encoding="utf-8"))
+        except (OSError, ValueError):
+            liste = []
+        neu = aendern(liste if isinstance(liste, list) else [])
+        if neu:
+            with open(WARTE + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(neu[-200:], f, ensure_ascii=False)
+            os.replace(WARTE + ".tmp", WARTE)
+        elif os.path.exists(WARTE):
+            os.remove(WARTE)
+
+
+def betriebsmodus_pruefen(a, m, raeume):
+    """True, wenn die Meldung jetzt nicht gesprochen wird (unterdrueckt oder zurueckgestellt)"""
+    nicht = modi_aktiv(m.get("nicht_bei"))
+    if nicht:
+        log(f"Meldung {a.meldung} nicht ausgegeben, Betriebsmodus aktiv:", ", ".join(nicht))
+        verlauf(status="unterdrueckt", fehler=PROBLEME, text="Betriebsmodus: " + ", ".join(nicht))
+        return True
+    if a.nachgeholt:
+        return False
+    spaeter = modi_aktiv(m.get("spaeter_bei"))
+    if not spaeter:
+        return False
+    def dazu(liste):
+        for e in liste:
+            if (e.get("meldung"), e.get("ziel"), e.get("pegel"), e.get("lautstaerke")) == (a.meldung, a.ziel, a.pegel, a.lautstaerke):
+                e["raum"] = sorted(set(e.get("raum") or []) | set(raeume))
+                return liste
+        return liste + [{"zeit": int(time.time()), "meldung": a.meldung, "raum": raeume, "ziel": a.ziel, "pegel": a.pegel, "lautstaerke": a.lautstaerke}]
+    warteschlange(dazu)
+    log(f"Meldung {a.meldung} zurückgestellt, bis der Betriebsmodus beendet ist:", ", ".join(spaeter))
+    verlauf(status="spaeter", fehler=PROBLEME, text="Betriebsmodus: " + ", ".join(spaeter))
+    return True
+
+
+def nachholen():
+    """Zurueckgestellte Meldungen sprechen, deren Betriebsmodi beendet sind"""
+    faellig = []
+    def pruefen(liste):
+        rest = []
+        for e in liste:
+            m = CFG.get("meldungen", {}).get(e.get("meldung"))
+            if not m:
+                continue
+            if time.time() - e.get("zeit", 0) > WARTE_MAX_S:
+                log(f"Zurückgestellte Meldung {e.get('meldung')} verworfen, älter als 24 Stunden")
+                continue
+            zustand = [loxone.aktiv(n) for n in m.get("spaeter_bei") or []]
+            (rest if any(z is None or z for z in zustand) else faellig).append(e)
+        return rest
+    warteschlange(pruefen)
+    for e in faellig:
+        cmd = [sys.executable, os.path.abspath(__file__), "--meldung", e["meldung"], "--nachgeholt", "--sofort", "--quelle", "Nachgeholt"]
+        if e.get("raum"):
+            cmd += ["--raum", ",".join(e["raum"])]
+        for k in ("ziel", "pegel", "lautstaerke"):
+            if e.get(k) not in (None, ""):
+                cmd += [f"--{k}", str(e[k])]
+        subprocess.run(cmd)
+
+
 def ende():
     verlauf(status="teil" if PROBLEME else "ok", fehler=PROBLEME)
 
@@ -645,7 +731,11 @@ def main():
     ap.add_argument("--quelle", default="", help="Ausloeser fuer die Seite Log")
     ap.add_argument("--sofort", action="store_true", help="nicht auf weitere Raeume warten (Test)")
     ap.add_argument("--pegeltest", action="store_true", help="Dies ist leise / normal / laut in der jeweiligen Lautstaerke")
+    ap.add_argument("--nachgeholt", action="store_true", help="zurueckgestellte Meldung, nicht erneut zurueckstellen")
+    ap.add_argument("--nachholen", action="store_true", help="zurueckgestellte Meldungen sprechen, deren Betriebsmodus beendet ist")
     a = ap.parse_args()
+    if a.nachholen:
+        nachholen(); return
     debug("Aufruf", " ".join(sys.argv[1:]))
     if not a.nur_erzeugen:
         log(f"Aufruf von {a.quelle or 'Kommandozeile'}:", f"Meldung {a.meldung}" if a.meldung else "freie Ansage", f"Raum {a.raum}" if a.raum else "")
@@ -677,6 +767,9 @@ def main():
         teile = meldung_teile(m, raeume)
         ziel = ziel or m.get("ziel")
         pegel = pegel or m.get("pegel", "normal")
+        # Tests aus der Oberflaeche sprechen immer sofort
+        if not a.nur_erzeugen and a.quelle != "Test" and betriebsmodus_pruefen(a, m, raeume):
+            return
     elif a.raumtest:
         r = CFG.get("raeume", {}).get(a.raumtest, {})
         teile = [(r[sp["code"]], sp["stimme"]) for sp in sprachen if r.get(sp["code"])]

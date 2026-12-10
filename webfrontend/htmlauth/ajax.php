@@ -1,5 +1,5 @@
 <?php
-// Let's talk - MusicCast, Sonos, DLNA TTS - Aktionen der Einstellungsseite (JSON). Version 0.4.2
+// Let's talk - MusicCast, Sonos, DLNA TTS - Aktionen der Einstellungsseite (JSON). Version 0.5.0
 require_once 'loxberry_system.php';
 session_start();
 header('Content-Type: application/json; charset=utf-8');
@@ -103,6 +103,12 @@ function config_schreiben($c): void {
         foreach ((array)$mitglieder as $m) { if (!is_string($m) || !preg_match('/^[a-z0-9_]+$/', $m)) antwort(['ok' => false, 'fehler' => "Ungültiger Schlüssel „{$k}“"]); }
     }
     foreach ((array)$c['meldungen'] as $k => $m) {
+        // Betriebsmodi aus Loxone: nur Namen ohne Sonderzeichen, die in HTML etwas bedeuten
+        foreach (['nicht_bei', 'spaeter_bei'] as $f) {
+            if (!isset($m[$f])) continue;
+            $l = array_values(array_unique(array_filter((array)$m[$f], fn($x) => is_string($x) && preg_match('/^[^<>"\'&\\\\\x00-\x1f]{1,60}$/u', $x))));
+            if ($l) $c['meldungen'][$k][$f] = array_slice($l, 0, 20); else unset($c['meldungen'][$k][$f]);
+        }
         foreach (['ziel', 'pegel'] as $f) {
             if (isset($m[$f]) && (!is_string($m[$f]) || !preg_match('/^[a-z0-9_,=]*$/', $m[$f]))) antwort(['ok' => false, 'fehler' => "Ungültiger Schlüssel „{$k}“"]);
         }
@@ -189,6 +195,9 @@ switch ($aktion) {
         $r = werkzeug('loxone_raeume');
         putenv('MCA_MINISERVER');
         antwort($r);
+
+    case 'betriebsmodi':
+        antwort(werkzeug('betriebsmodi'));
 
     case 'stimmen_installiert':
         antwort(['ok' => true, 'stimmen' => werkzeug('stimmen_installiert')]);

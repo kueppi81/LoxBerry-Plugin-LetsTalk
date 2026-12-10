@@ -7,7 +7,8 @@
   werkzeuge.py stimme_laden <name>   Stimme herunterladen, z. B. de_DE-thorsten-medium
   werkzeuge.py stimme_loeschen <name>
   werkzeuge.py loxone_raeume         Raumliste aus dem Miniserver (nur lesen)
-Version 0.4.2
+  werkzeuge.py betriebsmodi          Namen der Betriebsmodi aus dem Miniserver (nur lesen)
+Version 0.5.0
 """
 import html, ipaddress, json, os, re, socket, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -221,8 +222,13 @@ def loxone_raeume():
     aus({"ok": True, "miniserver": ", ".join(namen), "raeume": [{"name": n, "uuid": u} for n, u in sorted(raeume.items(), key=lambda x: x[0].lower())]})
 
 
+def betriebsmodi():
+    import loxone
+    aus({"ok": True, "modi": loxone.betriebsmodi()})
+
+
 if __name__ == "__main__":
-    ohne = {"suche": suche, "stimmen_installiert": installiert, "stimmen_verfuegbar": verfuegbar, "loxone_raeume": loxone_raeume}
+    ohne = {"suche": suche, "stimmen_installiert": installiert, "stimmen_verfuegbar": verfuegbar, "loxone_raeume": loxone_raeume, "betriebsmodi": betriebsmodi}
     mit = {"stimme_laden": laden, "stimme_loeschen": loeschen, "pruefe": pruefe}
     b = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
